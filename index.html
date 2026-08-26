@@ -1,0 +1,57 @@
+<!doctype html>
+
+<html lang="en">
+<head>
+
+</head>
+
+<body>
+    <h1>Its a simple implementation of RAG</h1>
+    <input type="text" id="query" placeholder="Enter your query">
+    <button id="searchButton" onclick="askQuestion()">Search</button>
+    <div id = "answer"></div>
+    
+    <input type = "file" id = "pdfFile" accept = ".pdf">
+    <button onclick="uploadPDF()">Upload PDF</button>
+    <div id="uploadStatus"></div>
+    <script>
+            function uploadPDF() {
+                const fileInput = document.getElementById('pdfFile');
+                const file = fileInput.files[0];
+                if(!file){
+                    return alert("Please select a PDF file to upload.");
+                }
+                const formData = new FormData();
+                formData.append('pdf', file);
+                document.getElementById('uploadStatus').innerText = "Uploading...";
+                fetch('http://127.0.0.1:5000/upload', { method: 'POST', body: formData }).then(response => response.json()).then(data => { document.getElementById('uploadStatus').innerText = data.message || data.error; }).catch(error => { document.getElementById('uploadStatus').innerText = 'Upload failed.'; console.error('Error:', error); }); 
+            }
+
+
+            function askQuestion() {
+            const query = document.getElementById('query').value;
+            fetch('http://127.0.0.1:5000/ask', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ query })
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('answer').innerText = data.answer;
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        }
+
+
+    </script>
+
+
+
+</body>
+
+
+</html>
